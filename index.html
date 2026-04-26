@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hairt Enkhjindee 🎀 — Tursun udriin mend</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9954a;
+      --gold-light: #e8c97a;
+      --gold-pale: #f5e6c0;
+      --cream: #f2ebe0;
+      --cream-dim: rgba(242,235,224,0.72);
+      --card-bg: #0d0b15;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #06050e;
+      overflow: hidden;
+    }
+
+    #stars { position: fixed; inset: 0; pointer-events: none; }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d) ease-in-out infinite var(--dl);
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0.05; transform: scale(0.8); }
+      50%      { opacity: 0.7;  transform: scale(1.2); }
+    }
+
+    .card {
+      width: 400px;
+      height: 580px;
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--card-bg);
+      box-shadow:
+        0 0 0 1px rgba(201,149,74,0.2),
+        0 0 60px rgba(201,149,74,0.07),
+        0 40px 100px rgba(0,0,0,0.85);
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      border: 1px solid rgba(201,149,74,0.22);
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      inset: 0 0 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 38px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(100%);
+      transition: transform 0.7s cubic-bezier(0.77,0,0.175,1), opacity 0.6s ease;
+      overflow: hidden;
+    }
+
+    .slide.active  { opacity: 1; pointer-events: all; transform: translateX(0); }
+    .slide.exiting { opacity: 0; transform: translateX(-100%); pointer-events: none; }
+
+    .slide::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    #s1::before { background: radial-gradient(ellipse 270px 230px at 50% 38%, rgba(130,50,100,0.4) 0%, transparent 70%); }
+    #s2::before { background: radial-gradient(ellipse 270px 230px at 50% 58%, rgba(90,45,160,0.38) 0%, transparent 70%); }
+    #s3::before { background: radial-gradient(ellipse 270px 230px at 50% 38%, rgba(25,90,90,0.38) 0%, transparent 70%); }
+    #s4::before { background: radial-gradient(ellipse 270px 230px at 50% 45%, rgba(130,80,20,0.4) 0%, transparent 70%); }
+
+    canvas.fx {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 1;
+    }
+
+    .slide > *:not(canvas):not(.abs) { position: relative; z-index: 2; }
+    .abs { position: absolute; z-index: 2; }
+
+    /* Typography */
+    .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 50px;
+      line-height: 1.08;
+      color: var(--cream);
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+    .display em { font-style: italic; color: var(--gold-light); }
+
+    .heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 30px;
+      color: var(--cream);
+      text-align: center;
+    }
+    .heading em { font-style: italic; color: var(--gold-light); }
+
+    .body {
+      font-size: 14.5px;
+      font-weight: 300;
+      color: var(--cream-dim);
+      text-align: center;
+      line-height: 1.9;
+    }
+
+    .label {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .divider {
+      width: 72px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 14px auto;
+    }
+
+    .mt1 { margin-top: 10px; }
+    .mt2 { margin-top: 20px; }
+    .mt3 { margin-top: 28px; }
+
+    /* Corner ornaments */
+    .corner {
+      position: absolute; width: 36px; height: 36px;
+      z-index: 10; opacity: 0.4;
+    }
+    .corner svg { width: 100%; height: 100%; }
+    .c-tl { top: 14px; left: 14px; }
+    .c-tr { top: 14px; right: 14px; transform: scaleX(-1); }
+    .c-bl { bottom: 90px; left: 14px; transform: scaleY(-1); }
+    .c-br { bottom: 90px; right: 14px; transform: scale(-1,-1); }
+
+    /* Cake */
+    .cake-scene {
+      display: flex; flex-direction: column; align-items: center;
+      position: relative;
+    }
+
+    .candles-row {
+      display: flex; gap: 18px; margin-bottom: 0;
+      position: relative; z-index: 3;
+    }
+
+    .candle { display: flex; flex-direction: column; align-items: center; }
+
+    .flame-wrap {
+      width: 14px; height: 24px;
+      position: relative; display: flex;
+      align-items: flex-end; justify-content: center;
+    }
+
+    .flame-o {
+      width: 14px; height: 24px;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,0.9) 0%, #ffd700 20%, #ff8c00 55%, transparent 100%);
+      border-radius: 60% 60% 30% 30%;
+      animation: flicker 0.4s ease-in-out infinite alternate;
+      transform-origin: 50% 100%;
+      position: absolute;
+    }
+
+    .flame-i {
+      width: 6px; height: 13px;
+      background: radial-gradient(ellipse at 50% 80%, white 0%, rgba(255,230,100,0.6) 60%, transparent 100%);
+      border-radius: 50%;
+      position: absolute; bottom: 2px;
+    }
+
+    @keyframes flicker {
+      0%   { transform: scaleX(1)    scaleY(1)    rotate(-3deg); opacity: 0.94; }
+      33%  { transform: scaleX(0.85) scaleY(1.15) rotate(2deg);  opacity: 1; }
+      66%  { transform: scaleX(1.1)  scaleY(0.9)  rotate(-2deg); opacity: 0.88; }
+      100% { transform: scaleX(0.9)  scaleY(1.1)  rotate(4deg);  opacity: 1; }
+    }
+
+    .wick { width: 2px; height: 8px; background: #3a2810; border-radius: 1px; }
+
+    .cbody {
+      width: 13px; height: 40px; border-radius: 3px; position: relative; overflow: hidden;
+    }
+    .cbody::after {
+      content: ''; position: absolute;
+      left: 2px; top: 0; bottom: 0; width: 2px;
+      background: rgba(255,255,255,0.22); border-radius: 1px;
+    }
+
+    .ca .cbody { background: linear-gradient(180deg, #f9d4a8, #c08030); }
+    .cb .cbody { background: linear-gradient(180deg, #f4c0d0, #c06080); }
+    .cc .cbody { background: linear-gradient(180deg, #d0c0f4, #7060c0); }
+    .cd .cbody { background: linear-gradient(180deg, #c0e8d0, #508060); }
+
+    .glow-halo {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 130px; height: 55px;
+      background: radial-gradient(ellipse, rgba(255,190,60,0.22) 0%, transparent 70%);
+      pointer-events: none; z-index: 2;
+    }
+
+    .tier { position: relative; display: flex; align-items: center; justify-content: center; }
+
+    .t3 { width: 92px; height: 42px; background: linear-gradient(180deg,#f8f0e5,#ede0c8); border-radius: 5px 5px 3px 3px; border: 1px solid rgba(201,149,74,0.35); }
+    .t2 { width: 142px; height: 50px; background: linear-gradient(180deg,#f5e8d5,#e8d2b8); border-radius: 5px 5px 3px 3px; border: 1px solid rgba(201,149,74,0.3); }
+    .t1 { width: 192px; height: 56px; background: linear-gradient(180deg,#f2e2cc,#e4cab0); border-radius: 5px 5px 3px 3px; border: 1px solid rgba(201,149,74,0.25); }
+
+    .frst { position: absolute; top: -1px; left: 0; right: 0; height: 13px; overflow: visible; }
+    .frst svg { width: 100%; height: 15px; }
+
+    .tdots {
+      position: absolute; bottom: 7px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 7px;
+    }
+    .tdot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.55; }
+
+    .tier-script {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-size: 11px;
+      color: rgba(130,80,30,0.65);
+    }
+
+    /* Balloons */
+    .balloons {
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    .bal { display: flex; flex-direction: column; align-items: center; }
+    .bal svg { width: 56px; height: 76px; }
+    .bal-str { width: 1px; height: 30px; background: linear-gradient(rgba(255,255,255,0.28), rgba(255,255,255,0.04)); }
+
+    .b1 { animation: sw1 3s ease-in-out infinite; }
+    .b2 { animation: sw2 3.4s ease-in-out infinite .5s; }
+    .b3 { animation: sw1 2.9s ease-in-out infinite 1s; }
+    .b4 { animation: sw2 3.2s ease-in-out infinite .25s; }
+    .b5 { animation: sw1 3.6s ease-in-out infinite .75s; }
+
+    @keyframes sw1 { 0%,100% { transform: rotate(-6deg) translateY(0); }    50% { transform: rotate(6deg) translateY(-10px); } }
+    @keyframes sw2 { 0%,100% { transform: rotate(6deg) translateY(-4px); }  50% { transform: rotate(-6deg) translateY(6px); } }
+
+    /* Nav */
+    .nav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 76px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 22px;
+      background: rgba(10,8,18,0.88);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(201,149,74,0.14);
+      z-index: 50;
+    }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11.5px; font-weight: 500;
+      letter-spacing: 1.8px; text-transform: uppercase;
+      color: var(--gold);
+      background: transparent;
+      border: 1px solid rgba(201,149,74,0.28);
+      border-radius: 40px;
+      padding: 9px 20px; cursor: pointer;
+      transition: all 0.22s; min-width: 84px;
+    }
+    .btn:hover:not(:disabled) { background: rgba(201,149,74,0.09); border-color: rgba(201,149,74,0.55); transform: scale(1.04); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { color: rgba(201,149,74,0.18); border-color: rgba(201,149,74,0.08); cursor: default; }
+
+    .dots { display: flex; gap: 7px; align-items: center; }
+    .dot {
+      height: 5px; width: 5px; border-radius: 3px;
+      background: rgba(201,149,74,0.22); cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .dot.on { background: var(--gold); width: 22px; border-radius: 3px; }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleUp {
+      from { opacity: 0; transform: scale(0.75); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .a1 { animation: fadeUp .65s cubic-bezier(.34,1.1,.64,1) .08s both; }
+    .a2 { animation: fadeUp .65s cubic-bezier(.34,1.1,.64,1) .22s both; }
+    .a3 { animation: fadeUp .65s cubic-bezier(.34,1.1,.64,1) .38s both; }
+    .a4 { animation: fadeUp .65s cubic-bezier(.34,1.1,.64,1) .54s both; }
+    .ac { animation: scaleUp .75s cubic-bezier(.34,1.1,.64,1) .18s both; }
+
+    /* Decorative glyphs */
+    .bg-glyph {
+      position: absolute; z-index: 1;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; color: var(--gold);
+      opacity: 0.06; user-select: none; pointer-events: none; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div class="card">
+
+  <!-- Corner ornaments -->
+  <div class="corner c-tl"><svg viewBox="0 0 36 36" fill="none">
+    <path d="M1 35 L1 1 L35 1" stroke="#c9954a" stroke-width="0.8"/>
+    <circle cx="1" cy="1" r="2.5" fill="#c9954a"/>
+    <path d="M1 1 L10 1 M1 1 L1 10" stroke="#c9954a" stroke-width="1.5" stroke-linecap="round"/>
+  </svg></div>
+  <div class="corner c-tr"><svg viewBox="0 0 36 36" fill="none">
+    <path d="M1 35 L1 1 L35 1" stroke="#c9954a" stroke-width="0.8"/>
+    <circle cx="1" cy="1" r="2.5" fill="#c9954a"/>
+    <path d="M1 1 L10 1 M1 1 L1 10" stroke="#c9954a" stroke-width="1.5" stroke-linecap="round"/>
+  </svg></div>
+  <div class="corner c-bl"><svg viewBox="0 0 36 36" fill="none">
+    <path d="M1 35 L1 1 L35 1" stroke="#c9954a" stroke-width="0.8"/>
+    <circle cx="1" cy="1" r="2.5" fill="#c9954a"/>
+    <path d="M1 1 L10 1 M1 1 L1 10" stroke="#c9954a" stroke-width="1.5" stroke-linecap="round"/>
+  </svg></div>
+  <div class="corner c-br"><svg viewBox="0 0 36 36" fill="none">
+    <path d="M1 35 L1 1 L35 1" stroke="#c9954a" stroke-width="0.8"/>
+    <circle cx="1" cy="1" r="2.5" fill="#c9954a"/>
+    <path d="M1 1 L10 1 M1 1 L1 10" stroke="#c9954a" stroke-width="1.5" stroke-linecap="round"/>
+  </svg></div>
+
+  <!-- ═══ SLIDE 1 ═══ -->
+  <div class="slide active" id="s1">
+    <canvas class="fx" id="c1"></canvas>
+    <span class="bg-glyph" style="font-size:160px;bottom:-30px;right:-10px;opacity:0.04">✦</span>
+
+    <p class="label a1">— Enkhjindee 🎀 —</p>
+    <div class="divider a2"></div>
+    <h1 class="display a2">Tursun udriin<br><em>MEND 🎂</em></h1>
+    <div class="divider a3"></div>
+    <p class="body a3">Unuudur 17 nas hurleeeee 🥳<br>Hamgiin saihan udur baigaasai 🤍<br>Hairtai shuu hairooo ✨</p>
+    <p class="label mt3 a4" style="opacity:0.55;letter-spacing:2px">🎈 &nbsp; 17 &nbsp; 🎈</p>
+  </div>
+
+  <!-- ═══ SLIDE 2 ═══ -->
+  <div class="slide" id="s2">
+    <span class="bg-glyph" style="font-size:130px;top:-20px;left:-15px;opacity:0.04">🕯</span>
+
+    <p class="label a1">— Laagaa ulee 🕯️ —</p>
+
+    <div class="cake-scene mt1 ac">
+      <div class="glow-halo"></div>
+      <div class="candles-row">
+        <div class="candle ca"><div class="flame-wrap"><div class="flame-o"></div><div class="flame-i"></div></div><div class="wick"></div><div class="cbody"></div></div>
+        <div class="candle cb"><div class="flame-wrap"><div class="flame-o"></div><div class="flame-i"></div></div><div class="wick"></div><div class="cbody"></div></div>
+        <div class="candle cc"><div class="flame-wrap"><div class="flame-o"></div><div class="flame-i"></div></div><div class="wick"></div><div class="cbody"></div></div>
+        <div class="candle cd"><div class="flame-wrap"><div class="flame-o"></div><div class="flame-i"></div></div><div class="wick"></div><div class="cbody"></div></div>
+      </div>
+      <div class="tier t3">
+        <div class="frst"><svg viewBox="0 0 92 15" preserveAspectRatio="none"><path d="M0,0 Q8,13 16,5 Q24,13 32,5 Q40,13 48,5 Q56,13 64,5 Q72,13 80,5 Q87,13 92,5 L92,0Z" fill="rgba(255,255,255,0.82)"/></svg></div>
+        <div class="tdots"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+      </div>
+      <div class="tier t2">
+        <div class="frst"><svg viewBox="0 0 142 15" preserveAspectRatio="none"><path d="M0,0 Q10,13 20,5 Q30,13 40,5 Q50,13 60,5 Q70,13 80,5 Q90,13 100,5 Q110,13 120,5 Q132,13 142,5 L142,0Z" fill="rgba(255,255,255,0.78)"/></svg></div>
+        <div class="tdots"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+      </div>
+      <div class="tier t1">
+        <div class="frst"><svg viewBox="0 0 192 15" preserveAspectRatio="none"><path d="M0,0 Q11,13 22,5 Q33,13 44,5 Q55,13 66,5 Q77,13 88,5 Q99,13 110,5 Q121,13 132,5 Q143,13 154,5 Q165,13 176,5 Q185,13 192,5 L192,0Z" fill="rgba(255,255,255,0.74)"/></svg></div>
+        <span class="tier-script">Энхжин · 17</span>
+      </div>
+    </div>
+
+    <div class="divider mt2 a3"></div>
+    <p class="body a3">Nudee aniad huslee bodooroi 🌙<br>Bodoj sanasan buh zuil n biyleh boltugaiii ✨<br>Husel bolgn chin biyln gedgt itgjinaaa 💫</p>
+  </div>
+
+  <!-- ═══ SLIDE 3 ═══ -->
+  <div class="slide" id="s3">
+    <p class="label a1">— Naizaas n 💌 —</p>
+
+    <div class="balloons mt1 a2">
+      <div class="bal b1">
+        <svg viewBox="0 0 56 76"><ellipse cx="28" cy="32" rx="24" ry="30" fill="#b05880"/><ellipse cx="21" cy="20" rx="7" ry="10" fill="rgba(255,255,255,0.24)" transform="rotate(-22,21,20)"/><polygon points="24,62 28,58 32,62" fill="#b05880"/><line x1="28" y1="62" x2="28" y2="74" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>
+        <div class="bal-str"></div>
+      </div>
+      <div class="bal b2" style="transform:translateY(-12px)">
+        <svg viewBox="0 0 56 76"><ellipse cx="28" cy="32" rx="24" ry="30" fill="#c9954a"/><ellipse cx="21" cy="20" rx="7" ry="10" fill="rgba(255,255,255,0.24)" transform="rotate(-22,21,20)"/><polygon points="24,62 28,58 32,62" fill="#c9954a"/><line x1="28" y1="62" x2="28" y2="74" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>
+        <div class="bal-str"></div>
+      </div>
+      <div class="bal b3" style="transform:translateY(-20px)">
+        <svg viewBox="0 0 56 76"><ellipse cx="28" cy="32" rx="24" ry="30" fill="#7060b8"/><ellipse cx="21" cy="20" rx="7" ry="10" fill="rgba(255,255,255,0.24)" transform="rotate(-22,21,20)"/><polygon points="24,62 28,58 32,62" fill="#7060b8"/><line x1="28" y1="62" x2="28" y2="74" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>
+        <div class="bal-str"></div>
+      </div>
+      <div class="bal b4" style="transform:translateY(-8px)">
+        <svg viewBox="0 0 56 76"><ellipse cx="28" cy="32" rx="24" ry="30" fill="#508068"/><ellipse cx="21" cy="20" rx="7" ry="10" fill="rgba(255,255,255,0.24)" transform="rotate(-22,21,20)"/><polygon points="24,62 28,58 32,62" fill="#508068"/><line x1="28" y1="62" x2="28" y2="74" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>
+        <div class="bal-str"></div>
+      </div>
+      <div class="bal b5" style="transform:translateY(-24px)">
+        <svg viewBox="0 0 56 76"><ellipse cx="28" cy="32" rx="24" ry="30" fill="#c06848"/><ellipse cx="21" cy="20" rx="7" ry="10" fill="rgba(255,255,255,0.24)" transform="rotate(-22,21,20)"/><polygon points="24,62 28,58 32,62" fill="#c06848"/><line x1="28" y1="62" x2="28" y2="74" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>
+        <div class="bal-str"></div>
+      </div>
+    </div>
+
+    <div class="divider mt2 a3"></div>
+    <h2 class="heading a3">Chi <em>uneheer ontsgoi</em> 💖</h2>
+    <p class="body mt2 a4">Chamtai naizlj baigaa min<br>hamgiin saihan hereg shuu 🫶<br>Hezeed uuriinhuuruu baigaarai 🌸</p>
+  </div>
+
+  <!-- ═══ SLIDE 4 ═══ -->
+  <div class="slide" id="s4">
+    <canvas class="fx" id="c4"></canvas>
+    <span class="bg-glyph" style="font-size:200px;bottom:-40px;right:-20px;opacity:0.035;font-style:normal">∞</span>
+
+    <p class="label a1">— Chin setgeleesee 💕 —</p>
+    <div class="divider a2"></div>
+    <h1 class="display a2" style="font-size:40px">
+      17 nas hurj bgad n<br><em>bayr hurgey 🥂</em>
+    </h1>
+    <div class="divider a3"></div>
+    <p class="body a3">Ineed huur, az jargaltai muchuud 🌷<br>biyleh husluud,hairtai humuus<br>uurdiin naizuud — bugdeeree chamd baih bolno 🤍</p>
+    <p class="label mt3 a4" style="letter-spacing:2px">💛 &nbsp; найзаас чинь &nbsp; 💛</p>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <button class="btn" id="prevBtn" onclick="navigate(-1)" disabled>←Umnuh</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="nextBtn" onclick="navigate(1)">Daraah→</button>
+  </nav>
+</div>
+
+<script>
+  // Stars
+  const sb = document.getElementById('stars');
+  for (let i = 0; i < 130; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = 0.7 + Math.random() * 1.8;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*5}s;--dl:${Math.random()*6}s;`;
+    sb.appendChild(s);
+  }
+
+  // Slides
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let cur = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function navigate(d) { goTo(cur + d); }
+
+  function goTo(n) {
+    if (n === cur || n < 0 || n >= slides.length) return;
+    const old = cur;
+    slides[old].classList.remove('active');
+    slides[old].classList.add('exiting');
+    setTimeout(() => slides[old].classList.remove('exiting'), 760);
+    cur = n;
+    slides[cur].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === n));
+    prevBtn.disabled = n === 0;
+    nextBtn.disabled = n === slides.length - 1;
+    if (n === 0) initDust();
+    if (n === 3) initFireworks();
+  }
+
+  // Gold dust — slide 1
+  let dustRAF;
+  function initDust() {
+    cancelAnimationFrame(dustRAF);
+    const cv = document.getElementById('c1');
+    const ctx = cv.getContext('2d');
+    cv.width = 400; cv.height = 504;
+    const golds = ['#e8c97a','#d4a843','#f0d890','#c9954a','#f5e6c0','#ffe090'];
+    const parts = Array.from({length: 55}, () => mkPart(cv, true));
+
+    function mkPart(cv, init) {
+      return {
+        x: Math.random() * cv.width,
+        y: init ? Math.random() * cv.height : -8,
+        w: 4 + Math.random() * 9, h: 2 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: 0.7 + Math.random() * 1.3,
+        r: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.07,
+        a: 0.4 + Math.random() * 0.55,
+        life: 0.55 + Math.random() * 0.45,
+        col: golds[Math.floor(Math.random() * golds.length)],
+        diamond: Math.random() > 0.55,
+      };
+    }
+
+    (function loop() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts.forEach((p, i) => {
+        ctx.save();
+        ctx.globalAlpha = p.a * p.life;
+        ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.col;
+        if (p.diamond) {
+          ctx.beginPath();
+          for (let j = 0; j < 4; j++) {
+            const a = (j/4)*Math.PI*2 - Math.PI/4;
+            const r = j%2===0 ? p.w : p.w*0.38;
+            j===0 ? ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r) : ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+          }
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        }
+        ctx.restore();
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        p.life -= 0.0055;
+        if (p.life <= 0 || p.y > cv.height+10) parts[i] = mkPart(cv, false);
+      });
+      dustRAF = requestAnimationFrame(loop);
+    })();
+  }
+
+  // Fireworks — slide 4
+  let fwRAF;
+  function initFireworks() {
+    cancelAnimationFrame(fwRAF);
+    const cv = document.getElementById('c4');
+    const ctx = cv.getContext('2d');
+    cv.width = 400; cv.height = 504;
+    const parts = [];
+    const cols = ['#e8c97a','#d4a843','#f5e6c0','#c87878','#c9954a','#f0d070','#a870b0','#7890d0'];
+
+    function burst(x, y, n = 40) {
+      const c1 = cols[Math.floor(Math.random()*cols.length)];
+      const c2 = cols[Math.floor(Math.random()*cols.length)];
+      for (let i = 0; i < n; i++) {
+        const a = (i/n)*Math.PI*2;
+        const spd = 1.5 + Math.random()*3.8;
+        parts.push({
+          x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd,
+          life: 1, decay: 0.012+Math.random()*0.013,
+          col: Math.random()>.5?c1:c2,
+          sz: 1.5+Math.random()*2.5,
+        });
+      }
+    }
+
+    let tick = 0;
+    setTimeout(()=>burst(110,110,46), 80);
+    setTimeout(()=>burst(290,85,46), 520);
+    setTimeout(()=>burst(200,190,40), 980);
+
+    (function loop() {
+      ctx.fillStyle = 'rgba(13,11,21,0.14)';
+      ctx.fillRect(0,0,cv.width,cv.height);
+      tick++;
+      if (tick%65===0) burst(60+Math.random()*280, 45+Math.random()*230);
+      for (let i=parts.length-1; i>=0; i--) {
+        const p=parts[i];
+        ctx.globalAlpha = p.life*0.88;
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.sz*p.life, 0, Math.PI*2);
+        ctx.fill();
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.042; p.vx*=0.988;
+        p.life-=p.decay;
+        if(p.life<=0) parts.splice(i,1);
+      }
+      ctx.globalAlpha=1;
+      fwRAF=requestAnimationFrame(loop);
+    })();
+  }
+
+  window.addEventListener('load', ()=>setTimeout(initDust, 200));
+</script>
+</body>
+</html>
